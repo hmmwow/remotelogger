@@ -1,0 +1,36 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
+
+-- Create GUI
+local screenGui = Instance.new("ScreenGui", Players.LocalPlayer:WaitForChild("PlayerGui"))
+screenGui.Name = "RemoteSpyGui"
+
+local logFrame = Instance.new("Frame", screenGui)
+logFrame.Size = UDim2.new(0, 400, 0, 300)
+logFrame.Position = UDim2.new(0, 20, 0, 20)
+logFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+logFrame.BorderSizePixel = 0
+
+local logBox = Instance.new("TextLabel", logFrame)
+logBox.Size = UDim2.new(1, 0, 1, 0)
+logBox.BackgroundTransparency = 1
+logBox.TextColor3 = Color3.new(1, 1, 1)
+logBox.TextXAlignment = Enum.TextXAlignment.Left
+logBox.TextYAlignment = Enum.TextYAlignment.Top
+logBox.Font = Enum.Font.Code
+logBox.TextSize = 14
+logBox.Text = "Remote Spy Active...\n"
+
+-- Spy on RemoteEvents and RemoteFunctions
+for _, remote in pairs(ReplicatedStorage:GetDescendants()) do
+    if remote:IsA("RemoteEvent") then
+        remote.OnClientEvent:Connect(function(...)
+            logBox.Text = logBox.Text .. "[RemoteEvent] " .. remote.Name .. "\n"
+        end)
+    elseif remote:IsA("RemoteFunction") then
+        remote.OnClientInvoke = function(...)
+            logBox.Text = logBox.Text .. "[RemoteFunction] " .. remote.Name .. "\n"
+        end
+    end
+end
